@@ -3,17 +3,23 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.models import Session
 from django.db import DatabaseError
-from rest_framework.test import APIClient
+from django.urls import reverse
+from rest_framework.test import APIClient, APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 
-from authentication.tests import TokenTestCase
+from authentication.tests.helpers import RS256BackendMixin
 
 User = get_user_model()
 
 
-class AccountDeletionTests(TokenTestCase):
+class AccountDeletionTests(RS256BackendMixin, APITestCase):
     url = '/api/accounts/delete/'
+
+    def login(self):
+        return self.client.post(reverse('token_obtain_pair'), {
+            'email': 'MARIE@example.org', 'password': 'Secure!Password739',
+        }, format='json')
 
     def setUp(self):
         super().setUp()
